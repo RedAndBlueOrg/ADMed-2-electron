@@ -12,7 +12,7 @@ npm run dist:local        # electron-builder --win nsis --publish never (로컬 
 npm run dist              # electron-builder --win nsis --publish always (NSIS + GitHub Releases 업로드)
 ```
 
-> `dist` / `dist:local` 은 무겁고 시간 걸림 — tester 서브에이전트 범위 밖. 메인/사용자가 필요할 때만.
+> `dist` / `dist:local` 은 오래 걸리므로 패키징을 확인할 때만 돌린다. `dist` 는 로컬에서 돌려도 GitHub Releases 에 올라가므로 오너가 승인한 배포에만 쓴다.
 
 ## 빌드 설정 (`package.json` `build`)
 - `appId: kr.fine.admed.pc`, `productName: ADMed`, `asar: true`
@@ -24,11 +24,13 @@ npm run dist              # electron-builder --win nsis --publish always (NSIS +
 
 ## 버전 bump
 - `package.json` `version` 만 올림 (앱 안에서 `app.getVersion()` 으로 노출 — 버전 토스트 `overlays.js`).
+- `test/notice-contracts.test.js` 가 버전 값을 확인하므로 `package-lock.json` 과 테스트의 값도 같이 올린다.
 - 커밋 메시지 관례: `Bump <버전>: <요약>` (기존 git log 참고).
 - 자동 업데이트는 `electron-updater` 가 GitHub Releases 의 latest 와 비교 — `package.json` 버전이 곧 비교 기준.
 
 ## CI (`.github/workflows/release.yml`)
-- 트리거: `v*` 태그 push (`git tag v2.1.5 && git push origin v2.1.5`)
+- 트리거: `v*` 태그 push 에만 (main push·PR 로는 안 돎). 예: `git tag v2.1.5 && git push origin v2.1.5`
+- 릴리스는 draft 로 올라온다. Windows 에서 설치 파일을 확인하고 공개해야 현장 기기가 받는다.
 - `windows-latest`, Node 20, `npm install` → `npm run dist -- --publish always`
 - 인증: `GH_TOKEN: ${{ secrets.GH_TOKEN }}` (비공개 릴리스 업로드/다운로드용)
 
