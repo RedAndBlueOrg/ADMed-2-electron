@@ -20,7 +20,7 @@ ADMed (Windows Electron)
 npm install
 npm start   # 개발/동작 확인
 # 또는
-npm run dist   # 배포용 설치 파일 생성(NSIS)
+npm run dist:local   # 설치 파일 생성(NSIS, 올리지 않음)
 ```
 - `.env` 파일에 API/서비스 주소를 설정한 뒤 실행하세요. 런타임에도 `.env`는 패키지 리소스 경로에서 자동 로드됩니다.
 - 디바이스 일련번호는 `%APPDATA%/ADMed/device_config.ini`의 `device_serial`을 사용하며, 관리자 메뉴(컨텍스트 메뉴 → 관리자 설정)에서 수정할 수 있습니다. `ADMIN_PASSWORD`가 설정된 경우 비밀번호 검증 후 변경됩니다.
@@ -34,7 +34,7 @@ npm run dist   # 배포용 설치 파일 생성(NSIS)
 - **대기/클리닉 연동**: REST(`CLINIC_API_ORIGIN/dapi/clinic/list`)로 초기 대기열을 받고, WebSocket(`CLINIC_WS_ORIGIN/clinic/topic/<memberSeq>/<clinicSeq?>`)으로 실시간 변동·호출 알림을 수신합니다. 팝업+음성(`modalAudio.wav`)으로 호출 안내를 제공합니다.
 - **날씨 패널**: `WEATHER_LAT/LON`이 있으면 해당 좌표로, 없으면 위치 권한/GeoIP(IP)로 좌표를 얻어 기상청 초단기예보(`WEATHER_SERVICE_URL/WEATHER_SERVICE_KEY`)를 조회합니다. 대기 모드 `B`일 때만 표시합니다.
 - **윈도우/트레이 제어**: 창 크기·위치·전체화면/항상위 설정을 저장(`%APPDATA%/ADMed/window-state.ini`)하고 컨텍스트 메뉴에서 프리셋·중앙정렬·리로드·자동 실행 토글 등을 제공합니다. 트레이 아이콘으로 최소화/종료를 지원합니다.
-- **자동 실행 & 업데이트**: `auto-launch`로 Windows 시작 시 자동 실행되며, `electron-updater`가 GitHub Releases(리포지토리 `RedAndBlueOrg/ADMed-2-electron`)를 주기적으로 확인해 다운로드 후 자동 설치합니다. 개인 토큰(`GH_TOKEN`/`GITHUB_TOKEN`) 제공 시 비공개 릴리스도 처리합니다.
+- **자동 실행 & 업데이트**: `auto-launch`로 Windows 시작 시 자동 실행되며, `electron-updater`가 GitHub Releases(리포지토리 `RedAndBlueOrg/ADMed-2-electron`)를 앱을 시작할 때 한 번 확인해 다운로드 후 바로 설치합니다. 개인 토큰(`GH_TOKEN`/`GITHUB_TOKEN`) 제공 시 비공개 릴리스도 처리합니다.
 
 환경 변수
 --------
@@ -67,5 +67,5 @@ npm run dist   # 배포용 설치 파일 생성(NSIS)
 -------------
 - 설치: `npm install`
 - 실행: `npm start`
-- 배포 패키지 생성: `npm run dist`
+- 설치 파일 생성: `npm run dist:local` (`npm run dist` 는 GitHub Releases 에 바로 올리므로 오너가 승인한 배포에만 씁니다)
 - 캐시 폴더 바로 열기: `%TEMP%/admed-cache`
