@@ -1,13 +1,7 @@
 # Progress Log
 
-> 이 파일은 매 작업 단위 갱신. 진행 상태 / 버전 / 날짜 정보의 단일 소스. CLAUDE.md 본체에는 적지 않는다.
-> SessionStart hook 으로 끝 30줄이 자동 주입되어 메인·서브에이전트가 동일 출발점에서 시작.
-
-## 갱신 책임
-
-- **각 서브에이전트** — 보고 페이로드의 `[갱신된 영속 자산]` 에 "progress.md 추가 후보" 한 줄 제시
-- **메인** — 작업 단위(=PR / 의미 있는 변경 단위) 종료 시 후보들을 종합해 1~3줄로 압축해 추가
-- 메인이 누락하면 다음 세션 컨텍스트가 stale → 작업 종료 직전 자체 점검
+> 진행 상태 / 버전 / 날짜는 여기에만 적는다. 작업(PR) 하나가 끝나면 한 항목을 더한다.
+> 새 항목은 파일 끝에 적는다. SessionStart 훅이 끝 30줄을 세션에 넣는다.
 
 ## 형식
 
@@ -19,7 +13,7 @@
 - 다음 단계: <후속 작업>
 ```
 
-가장 최근 항목이 위에 (역순). 끝 30줄이 SessionStart 주입 대상이므로 큰 항목은 핵심만.
+큰 항목은 핵심만.
 
 ---
 
@@ -197,3 +191,7 @@
 - Windows 테스트 기기에서 Draft 설치본 실기 확인(사용자, 정상) 후 Publish. `releases/latest/download/latest.yml` = `version: 2.1.15` 확인.
 - 배포 전 CI 산출물 `ADMed-2.1.15-Setup.exe` 를 풀어 확인: `app.asar` 에 `hls.min.js`·오프라인 폴백·`stopOnlineCheck()`·`#offline-indicator`·2.1.14 공지 코드 포함, `test/` 제외, `resources/.env` 포함.
 - 현장 반영 시점: `initAutoUpdater()` 는 **앱 시작 시 1회만** `checkForUpdatesAndNotify()` 를 부른다(주기 확인 없음) → 24시간 켜둔 기기는 다음 재시작·재부팅 때 받는다. 받은 직후 `quitAndInstall` 로 즉시 재시작.
+
+## 2026-12-22 개발 지시 문서 정리
+- 변경: `AGENTS.md` 를 새로 쓰고 `CLAUDE.md` 는 불러오는 한 줄로 바꿈. 에이전트 9개·스킬 3개·`docs/workflow`·Stop 알림 훅 2개를 빼고, 거기에만 있던 점검 항목은 `docs/development/` 로 옮김
+- 영향 범위: 문서와 `.claude/`. 앱 코드·CI·빌드 설정 변경 없음

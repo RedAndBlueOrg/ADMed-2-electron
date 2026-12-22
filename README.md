@@ -20,7 +20,7 @@ ADMed (Windows Electron)
 npm install
 npm start   # 개발/동작 확인
 # 또는
-npm run dist   # 배포용 설치 파일 생성(NSIS)
+npm run dist:local   # 설치 파일 생성(NSIS, 올리지 않음)
 ```
 - `.env` 파일에 API/서비스 주소를 설정한 뒤 실행하세요. 런타임에도 `.env`는 패키지 리소스 경로에서 자동 로드됩니다.
 - 디바이스 일련번호는 `%APPDATA%/ADMed/device_config.ini`의 `device_serial`을 사용하며, 관리자 메뉴(컨텍스트 메뉴 → 관리자 설정)에서 수정할 수 있습니다. `ADMIN_PASSWORD`가 설정된 경우 비밀번호 검증 후 변경됩니다.
@@ -28,13 +28,13 @@ npm run dist   # 배포용 설치 파일 생성(NSIS)
 주요 기능
 ---------
 - **재생 목록 준비**: `SCENARIO_API_URL?id=<device_serial>`로 시나리오를 불러와 이미지/비디오/HLS/HLS ZIP을 판별합니다. `TEMPLATE_BASE_URL?img=<name>&type=<ext>`로 실재 URL을 구성합니다.
-- **로컬 캐시**: `%TEMP%/admed-cache`에 미디어를 저장하고, ZIP(HLS 패키지)은 풀어 로컬 HTTP 서버에서 `http://127.0.0.1:<port>/cache/...` 형태로 제공합니다. 15분 이상 미사용 자산은 정리합니다.
+- **로컬 캐시**: `%APPDATA%/ADMed/admed-cache`에 미디어를 저장하고, ZIP(HLS 패키지)은 풀어 로컬 HTTP 서버에서 `http://127.0.0.1:<port>/cache/...` 형태로 제공합니다. 15분 이상 미사용 자산은 정리합니다.
 - **레이아웃 제어**: 시나리오의 `waitingInfo` 값으로 공지/날씨/대기 패널 노출을 결정합니다. `N`(숨김), `A`(공지), `B`(공지+날씨), `Y`(공지+대기 현황).
 - **공지/랜딩**: `…/dapi/clinic/notice/list?memberId=`로 공지 목록을 받아 하단 배너에 표시합니다. 재생 목록이 비거나 오류 시 `LANDING_URL`(기본 `https://www.admed.kr`)을 임베드해 대체 화면을 노출합니다.
 - **대기/클리닉 연동**: REST(`CLINIC_API_ORIGIN/dapi/clinic/list`)로 초기 대기열을 받고, WebSocket(`CLINIC_WS_ORIGIN/clinic/topic/<memberSeq>/<clinicSeq?>`)으로 실시간 변동·호출 알림을 수신합니다. 팝업+음성(`modalAudio.wav`)으로 호출 안내를 제공합니다.
 - **날씨 패널**: `WEATHER_LAT/LON`이 있으면 해당 좌표로, 없으면 위치 권한/GeoIP(IP)로 좌표를 얻어 기상청 초단기예보(`WEATHER_SERVICE_URL/WEATHER_SERVICE_KEY`)를 조회합니다. 대기 모드 `B`일 때만 표시합니다.
 - **윈도우/트레이 제어**: 창 크기·위치·전체화면/항상위 설정을 저장(`%APPDATA%/ADMed/window-state.ini`)하고 컨텍스트 메뉴에서 프리셋·중앙정렬·리로드·자동 실행 토글 등을 제공합니다. 트레이 아이콘으로 최소화/종료를 지원합니다.
-- **자동 실행 & 업데이트**: `auto-launch`로 Windows 시작 시 자동 실행되며, `electron-updater`가 GitHub Releases(리포지토리 `RedAndBlueOrg/ADMed-2-electron`)를 주기적으로 확인해 다운로드 후 자동 설치합니다. 개인 토큰(`GH_TOKEN`/`GITHUB_TOKEN`) 제공 시 비공개 릴리스도 처리합니다.
+- **자동 실행 & 업데이트**: `auto-launch`로 Windows 시작 시 자동 실행되며, `electron-updater`가 GitHub Releases(리포지토리 `RedAndBlueOrg/ADMed-2-electron`)를 앱을 시작할 때 한 번 확인해 다운로드 후 바로 설치합니다. 개인 토큰(`GH_TOKEN`/`GITHUB_TOKEN`) 제공 시 비공개 릴리스도 처리합니다.
 
 환경 변수
 --------
@@ -54,7 +54,7 @@ npm run dist   # 배포용 설치 파일 생성(NSIS)
 -------------------
 - `%APPDATA%/ADMed/device_config.ini` : 디바이스 일련번호 저장.
 - `%APPDATA%/ADMed/window-state.ini` : 창 크기/위치/전체화면/항상 위 상태.
-- `%TEMP%/admed-cache/` : 다운로드된 자산, HLS ZIP 해제본, 로컬 캐시 HTTP 서빙 루트.
+- `%APPDATA%/ADMed/admed-cache/` : 다운로드된 자산, HLS ZIP 해제본, 로컬 캐시 HTTP 서빙 루트.
 - `images/icon.ico`, `modalAudio.wav` : 앱 아이콘, 호출 알림 사운드 리소스.
 
 배포/업데이트
@@ -67,5 +67,5 @@ npm run dist   # 배포용 설치 파일 생성(NSIS)
 -------------
 - 설치: `npm install`
 - 실행: `npm start`
-- 배포 패키지 생성: `npm run dist`
-- 캐시 폴더 바로 열기: `%TEMP%/admed-cache`
+- 설치 파일 생성: `npm run dist:local` (`npm run dist` 는 GitHub Releases 에 바로 올리므로 오너가 승인한 배포에만 씁니다)
+- 캐시 폴더 바로 열기: `%APPDATA%/ADMed/admed-cache`
