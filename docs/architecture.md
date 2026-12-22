@@ -19,7 +19,7 @@ src/main/                  Main Process 모듈 (CommonJS)
 ├── cache-server.js        로컬 캐시 HTTP 서버, ZIP 추출, 캐시 정리
 ├── playlist.js            preparePlaylist, 다운로드 진행률 브로드캐스트
 ├── clinic-ws.js           STOMP WebSocket 클라이언트
-├── updater.js             electron-updater 자동 업데이트 (콘텐츠 동기화 대기)
+├── updater.js             electron-updater 자동 업데이트 (받으면 바로 설치)
 ├── window.js              BrowserWindow 생성, 지오로케이션 권한
 ├── tray.js                시스템 트레이
 ├── context-menu.js        우클릭 메뉴, 윈도우 크기 변경
@@ -45,7 +45,7 @@ src/renderer/              Renderer Process 모듈 (ES Modules)
   - `main.js`는 오케스트레이터로 ~105줄. 모든 기능은 `src/main/` 모듈에 위임.
   - `config.js`의 lazy getter로 `app.getPath()` 지연 평가, `electron-updater`는 함수 내부에서 lazy require.
   - `state.js`에 모든 전역 변수를 단일 mutable 객체로 모아 CommonJS 모듈 캐싱으로 공유.
-  - `updater.js`는 콘텐츠 동기화 중이면 `quitAndInstall`을 지연(`contentSyncing` 플래그).
+  - `updater.js`는 업데이트를 받으면 콘텐츠 동기화 중이어도 1초 뒤 `quitAndInstall`을 부른다.
   - `.env`/`device_config.ini`/`window-state.ini`를 로드해 런타임 설정을 준비합니다.
   - 시나리오 API 호출 → 자산 캐시 관리 → 로컬 HTTP 서버로 HLS 제공.
   - IPC 핸들러: 재생 목록 준비, 공지 조회, 날씨/클리닉 설정 전달, 컨텍스트 메뉴 호출.
@@ -76,13 +76,13 @@ src/renderer/              Renderer Process 모듈 (ES Modules)
 1. **초기화**: Main이 환경 변수/INI를 읽어 창 상태와 디바이스 시리얼을 복원, 자동 실행·트레이·업데이트를 설정합니다.
 2. **재생 목록 준비**: 렌더러가 `playlist:prepare` IPC를 호출 → Main이 시나리오 API/공지 API를 호출하고 자산을 캐시한 뒤 URL/로컬 경로/대기정보/멤버 seq 등을 반환합니다.
 3. **플레이어 렌더링**: 렌더러는 반환된 재생 목록을 순회하며 이미지 타이머·동영상 loop·HLS(`hls.js`)를 처리하고, 공지/레이아웃/랜딩 화면을 동적으로 토글합니다.
-4. **업데이트 동기화**: 콘텐츠 다운로드 중 업데이트가 준비되면 `contentSyncing` 플래그가 해제될 때까지 `quitAndInstall`을 지연합니다.
+4. **업데이트 설치**: 업데이트가 준비되면 콘텐츠 다운로드 중이어도 1초 뒤 설치하고 재시작합니다. 콘텐츠 동기화는 재시작 뒤 다시 합니다.
 5. **대기/클리닉 연동**: `waitingInfo === 'Y'` 시 REST로 초기 대기열 → WebSocket으로 실시간 이벤트 수신 → 카드/스크롤/호출 팝업/음성 반영.
 6. **날씨 갱신**: `waitingInfo === 'B'`일 때 좌표 결정(설정 → Geolocation → IP Fallback) → 기상청 API 호출 → 패널 표시.
 7. **상태 유지**: 창 이동/크기/전체화면/항상위 상태를 실시간 저장, 컨텍스트 메뉴에서 프리셋/중앙정렬/리로드/자동 실행/관리자 설정을 제공합니다.
 
 저장소·네트워크
 ---------------
-- 로컬 저장: `%APPDATA%/ADMed/device_config.ini`, `%APPDATA%/ADMed/window-state.ini`, `%TEMP%/admed-cache/`.
+- 로컬 저장: `%APPDATA%/ADMed/device_config.ini`, `%APPDATA%/ADMed/window-state.ini`, `%APPDATA%/ADMed/admed-cache/`.
 - 네트워크: 시나리오 API, 템플릿 파일 CDN, 공지 API, 클리닉 REST/WS, 기상청 초단기예보, IP 위치(`https://ipapi.co/json/`).
 - 배포/업데이트: GitHub Releases(`RedAndBlueOrg/ADMed-2-electron`)를 기본 소스로 사용하며, 토큰 제공 시 비공개 릴리스도 지원.
